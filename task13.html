@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #dbeafe, #ede9fe);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 430px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #312e81;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+        }
+
+        button {
+            padding: 11px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #4f46e5;
+            color: white;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #3730a3;
+        }
+
+        .strength-text {
+            margin-top: 18px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .strength-bar {
+            height: 10px;
+            width: 100%;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .requirements {
+            margin-top: 22px;
+        }
+
+        .requirements h3 {
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .requirements p {
+            margin: 9px 0;
+            color: #dc2626;
+            font-size: 14px;
+        }
+
+        .requirements p.valid {
+            color: #16a34a;
+        }
+
+        .requirements span {
+            margin-right: 8px;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            width: 100%;
+            margin-top: 22px;
+            background: #64748b;
+        }
+
+        .reset-btn:hover {
+            background: #334155;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Password Checker</h1>
+        <p class="subtitle">Check your password strength instantly!</p>
+
+        <label for="password">Enter Password</label>
+
+        <div class="input-box">
+            <input type="password" id="password"
+                placeholder="Enter your password">
+            <button onclick="togglePassword()" id="showBtn">
+                Show
+            </button>
+        </div>
+
+        <div class="strength-text" id="strengthText">
+            Password Strength: Not Entered
+        </div>
+
+        <div class="strength-bar">
+            <div class="strength-fill" id="strengthFill"></div>
+        </div>
+
+        <div class="requirements">
+            <h3>Password Requirements</h3>
+
+            <p id="length"><span>✖</span> At least 8 characters</p>
+            <p id="uppercase"><span>✖</span> One uppercase letter</p>
+            <p id="lowercase"><span>✖</span> One lowercase letter</p>
+            <p id="number"><span>✖</span> One number</p>
+            <p id="special"><span>✖</span> One special character</p>
+        </div>
+
+        <div class="confirm-box" style="margin-top: 22px;">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword"
+                placeholder="Re-enter your password">
+
+            <p class="message" id="matchMessage"></p>
+        </div>
+
+        <button class="reset-btn" onclick="resetForm()">
+            Reset
+        </button>
+
+    </div>
+
+    <script>
+
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+
+        const strengthText = document.getElementById("strengthText");
+        const strengthFill = document.getElementById("strengthFill");
+
+        password.addEventListener("input", checkStrength);
+        confirmPassword.addEventListener("input", checkMatch);
+
+        function checkStrength() {
+
+            let value = password.value;
+            let score = 0;
+
+            const rules = {
+                length: value.length >= 8,
+                uppercase: /[A-Z]/.test(value),
+                lowercase: /[a-z]/.test(value),
+                number: /[0-9]/.test(value),
+                special: /[^A-Za-z0-9]/.test(value)
+            };
+
+            for (let rule in rules) {
+                let element = document.getElementById(rule);
+
+                if (rules[rule]) {
+                    score++;
+                    element.classList.add("valid");
+                    element.querySelector("span").textContent = "✔";
+                } else {
+                    element.classList.remove("valid");
+                    element.querySelector("span").textContent = "✖";
+                }
+            }
+
+            if (value === "") {
+                strengthText.textContent =
+                    "Password Strength: Not Entered";
+
+                strengthText.style.color = "#555";
+                strengthFill.style.width = "0%";
+                strengthFill.style.background = "#e5e7eb";
+
+            } else if (score <= 2) {
+
+                strengthText.textContent = "Password Strength: Weak";
+                strengthText.style.color = "#dc2626";
+                strengthFill.style.width = "33%";
+                strengthFill.style.background = "#dc2626";
+
+            } else if (score <= 4) {
+
+                strengthText.textContent = "Password Strength: Medium";
+                strengthText.style.color = "#d97706";
+                strengthFill.style.width = "66%";
+                strengthFill.style.background = "#f59e0b";
+
+            } else {
+
+                strengthText.textContent = "Password Strength: Strong";
+                strengthText.style.color = "#16a34a";
+                strengthFill.style.width = "100%";
+                strengthFill.style.background = "#16a34a";
+            }
+
+            checkMatch();
+        }
+
+        function togglePassword() {
+
+            if (password.type === "password") {
+                password.type = "text";
+                document.getElementById("showBtn").textContent = "Hide";
+            } else {
+                password.type = "password";
+                document.getElementById("showBtn").textContent = "Show";
+            }
+        }
+
+        function checkMatch() {
+
+            let message = document.getElementById("matchMessage");
+
+            if (confirmPassword.value === "") {
+                message.textContent = "";
+            } else if (password.value === confirmPassword.value) {
+                message.textContent = "✔ Passwords Match";
+                message.style.color = "#16a34a";
+            } else {
+                message.textContent = "✖ Passwords Do Not Match";
+                message.style.color = "#dc2626";
+            }
+        }
+
+        function resetForm() {
+
+            password.value = "";
+            confirmPassword.value = "";
+
+            document.getElementById("showBtn").textContent = "Show";
+
+            checkStrength();
+            checkMatch();
+        }
+
+    </script>
+
+</body>
+</html>
